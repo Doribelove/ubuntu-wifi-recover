@@ -4,6 +4,8 @@
 
 [下载安装包](https://github.com/Doribelove/ubuntu-wifi-recover/releases/latest) · [自动恢复条件](#什么时候会自动恢复) · [AGX 实测](#在-jetson-agx-orin-上遇到的问题) · [源码与测试](#从源码构建)
 
+![Wi-Fi 恢复助手的 Ubuntu 窗口，展示示例网络 Studio、网卡、断开和重新连接按钮以及后台恢复状态](docs/preview.png)
+
 ## 安装与使用
 
 适用于使用 NetworkManager 和 systemd 的 Ubuntu，推荐 22.04 或 24.04。软件包使用系统 Python 3，架构为 `all`，可在 amd64 和 arm64 上安装。先在系统网络设置里成功连接一次目标 Wi-Fi，并为它打开自动连接。

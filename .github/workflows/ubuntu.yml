@@ -29,7 +29,7 @@ jobs:
           xvfb-run -a /usr/bin/python3 -B -m unittest discover -v
           xvfb-run -a /usr/bin/python3 -B -m tests.preview
           desktop-file-validate packaging/wifi-recover.desktop
-      - name: Build, install, start and remove the package
+      - name: Build, install and start the package
         run: |
           sh packaging/build-deb.sh
           dpkg-deb --info dist/*.deb
@@ -47,6 +47,17 @@ jobs:
           systemctl is-enabled --quiet wifi-recover.service
           sudo systemctl restart wifi-recover.service
           systemctl status --no-pager wifi-recover.service
+      - name: Check the CLI with two simulated Linux radios
+        if: matrix.release == '24.04'
+        run: |
+          uname -r
+          sudo apt-get install -y --no-install-recommends hostapd iw wpasupplicant
+          if ! modinfo mac80211_hwsim > /dev/null; then
+            sudo apt-get install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
+          fi
+          sudo env WIFI_RECOVER_DISPOSABLE_VM=yes bash tests/radio.sh
+      - name: Remove the package and configuration
+        run: |
           sudo apt-get purge -y wifi-recover
           test ! -e /usr/bin/wifi-recover
           test ! -e /etc/wifi-recover.conf
