@@ -1,0 +1,62 @@
+name: Ubuntu package and tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: Ubuntu ${{ matrix.release }}
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['22.04', '24.04']
+    runs-on: ubuntu-${{ matrix.release }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-tk python3-systemd python3-dbus \
+            network-manager kmod xvfb xauth desktop-file-utils fonts-wqy-zenhei imagemagick
+      - name: Test decisions, devices, driver checks and GUI
+        run: |
+          xvfb-run -a /usr/bin/python3 -B -m unittest discover -v
+          xvfb-run -a /usr/bin/python3 -B -m tests.preview
+          desktop-file-validate packaging/wifi-recover.desktop
+      - name: Build, install, start and remove the package
+        run: |
+          sh packaging/build-deb.sh
+          dpkg-deb --info dist/*.deb
+          sudo apt-get install -y --no-install-recommends ./dist/*.deb
+          test "$(wifi-recover --version)" = "$(/usr/bin/python3 -B -c 'from wifi_recover import __version__; print(__version__)')"
+          wifi-recover --help
+          test -x /usr/bin/wifi-recover
+          test -r /etc/wifi-recover.conf
+          test -f /usr/share/applications/wifi-recover.desktop
+          systemd-analyze verify wifi-recover.service
+          ! systemctl is-enabled --quiet wifi-recover.service
+          ! systemctl is-active --quiet wifi-recover.service
+          sudo systemctl enable --now wifi-recover.service
+          systemctl is-active --quiet wifi-recover.service
+          systemctl is-enabled --quiet wifi-recover.service
+          sudo systemctl restart wifi-recover.service
+          systemctl status --no-pager wifi-recover.service
+          sudo apt-get purge -y wifi-recover
+          test ! -e /usr/bin/wifi-recover
+          test ! -e /etc/wifi-recover.conf
+          test ! -e /run/wifi-recover
+      - name: Service diagnostics
+        if: failure()
+        run: sudo journalctl --no-pager -u wifi-recover.service -n 60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wifi-recover-ubuntu-${{ matrix.release }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

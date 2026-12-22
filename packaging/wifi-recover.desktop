@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi Recover
+Name[zh_CN]=Wi-Fi 恢复助手
+Comment=Manage saved wireless connections and inspect automatic recovery
+Comment[zh_CN]=断开、重连已保存的 Wi-Fi，查看无线网络自动恢复状态
+Exec=/usr/bin/wifi-recover gui
+Icon=wifi-recover
+Terminal=false
+Categories=Network;Utility;
+Keywords=WiFi;Wireless;NetworkManager;
+StartupNotify=true

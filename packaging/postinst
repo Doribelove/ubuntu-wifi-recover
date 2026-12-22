@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    # Do not enable monitoring on installation. Retain an existing running service.
+    systemctl try-restart wifi-recover.service
+fi

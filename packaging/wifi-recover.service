@@ -1,0 +1,35 @@
+[Unit]
+Description=Restore a disconnected NetworkManager Wi-Fi client
+Wants=NetworkManager.service
+After=NetworkManager.service
+ConditionPathExists=!/etc/systemd/system/multi-user.target.wants/agx-wifi-recover.service
+StartLimitIntervalSec=180
+StartLimitBurst=6
+
+[Service]
+Type=notify
+ExecCondition=/bin/sh -c '! /usr/bin/systemctl --quiet is-active agx-wifi-recover.service'
+ExecStart=/usr/bin/wifi-recover watch
+ExecStopPost=/usr/bin/wifi-recover finish
+Restart=on-failure
+RestartSec=15
+WatchdogSec=120
+TimeoutStopSec=40
+RuntimeDirectory=wifi-recover
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+UMask=0077
+Environment=LC_ALL=C.UTF-8
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_MODULE
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
